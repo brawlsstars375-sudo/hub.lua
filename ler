@@ -1,0 +1,558 @@
+-- Roblox Mobile Menu – вертикальные вкладки, компактный размер, разделительная линия, фон с аниме
+-- Версия 4.1 – исправлена капча (текст не выходит за края)
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local lp = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = lp.PlayerGui
+
+local verified = false
+local menuOpen = false
+
+-- ============================================================
+-- КАПЧА (Anti-Scam проверка) – исправлены размеры
+-- ============================================================
+local capchaFrame = Instance.new("Frame")
+capchaFrame.Size = UDim2.new(0, 340, 0, 270) -- увеличена высота
+capchaFrame.Position = UDim2.new(0.5, -170, 0.5, -135)
+capchaFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+capchaFrame.BackgroundTransparency = 0.1
+capchaFrame.BorderSizePixel = 0
+capchaFrame.ZIndex = 300
+capchaFrame.Parent = gui
+
+local shadow = Instance.new("ImageLabel")
+shadow.Size = UDim2.new(1.05, 0, 1.05, 0)
+shadow.Position = UDim2.new(-0.025, 0, -0.025, 0)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://1316045257"
+shadow.ImageColor3 = Color3.new(0, 0, 0)
+shadow.ImageTransparency = 0.6
+shadow.ZIndex = 299
+shadow.Parent = capchaFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "🛡️ Анти-спам проверка"
+title.TextColor3 = Color3.fromRGB(255, 200, 50)
+title.TextSize = 20
+title.Font = Enum.Font.GothamBold
+title.ZIndex = 301
+title.Parent = capchaFrame
+
+local desc = Instance.new("TextLabel")
+desc.Size = UDim2.new(1, -20, 0, 50) -- увеличена высота
+desc.Position = UDim2.new(0, 10, 0, 45)
+desc.BackgroundTransparency = 1
+desc.Text = "чтобы удостовериться что вы не бот напишите слова распечатанное ниже"
+desc.TextColor3 = Color3.fromRGB(200, 200, 200)
+desc.TextSize = 14 -- уменьшен шрифт
+desc.TextWrapped = true -- перенос по словам
+desc.TextXAlignment = Enum.TextXAlignment.Left
+desc.Font = Enum.Font.Gotham
+desc.ZIndex = 301
+desc.Parent = capchaFrame
+
+local wordLabel = Instance.new("TextLabel")
+wordLabel.Size = UDim2.new(1, 0, 0, 45)
+wordLabel.Position = UDim2.new(0, 0, 0, 100) -- сдвинут вниз
+wordLabel.BackgroundTransparency = 1
+wordLabel.Text = "я гей"
+wordLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+wordLabel.TextSize = 32
+wordLabel.Font = Enum.Font.GothamBold
+wordLabel.ZIndex = 301
+wordLabel.Parent = capchaFrame
+
+local input = Instance.new("TextBox")
+input.Size = UDim2.new(0.8, 0, 0, 40)
+input.Position = UDim2.new(0.1, 0, 0, 155) -- сдвинут вниз
+input.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+input.BorderSizePixel = 0
+input.Text = ""
+input.TextColor3 = Color3.fromRGB(255, 255, 255)
+input.TextSize = 18
+input.Font = Enum.Font.Gotham
+input.PlaceholderText = "введите слово"
+input.ZIndex = 301
+input.Parent = capchaFrame
+
+local verifyBtn = Instance.new("TextButton")
+verifyBtn.Size = UDim2.new(0.6, 0, 0, 45)
+verifyBtn.Position = UDim2.new(0.2, 0, 0, 210) -- сдвинут вниз
+verifyBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
+verifyBtn.BorderSizePixel = 0
+verifyBtn.Text = "✅ Verify"
+verifyBtn.TextColor3 = Color3.new(1, 1, 1)
+verifyBtn.TextSize = 18
+verifyBtn.Font = Enum.Font.GothamBold
+verifyBtn.ZIndex = 301
+verifyBtn.Parent = capchaFrame
+
+-- ============================================================
+-- ОСНОВНОЕ МЕНЮ (фон – аниме картинка)
+-- ============================================================
+local menuPanel = Instance.new("Frame")
+menuPanel.Size = UDim2.new(0, 350, 0, 250)
+menuPanel.Position = UDim2.new(0.5, -175, 0.3, 0)
+menuPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+menuPanel.BackgroundTransparency = 0
+menuPanel.BorderSizePixel = 0
+menuPanel.ClipsDescendants = true
+menuPanel.ZIndex = 100
+menuPanel.Visible = false
+menuPanel.Parent = gui
+
+local bgImage = Instance.new("ImageLabel")
+bgImage.Size = UDim2.new(1, 0, 1, 0)
+bgImage.BackgroundTransparency = 1
+bgImage.Image = "rbxassetid://6368131852"
+bgImage.ImageTransparency = 0
+bgImage.ZIndex = 98
+bgImage.Parent = menuPanel
+
+local bgImageBackup = Instance.new("ImageLabel")
+bgImageBackup.Size = UDim2.new(1, 0, 1, 0)
+bgImageBackup.BackgroundTransparency = 1
+bgImageBackup.Image = "rbxassetid://6829329888"
+bgImageBackup.ImageTransparency = 0.3
+bgImageBackup.ZIndex = 97
+bgImageBackup.Parent = menuPanel
+
+local menuShadow = Instance.new("ImageLabel")
+menuShadow.Size = UDim2.new(1.05, 0, 1.05, 0)
+menuShadow.Position = UDim2.new(-0.025, 0, -0.025, 0)
+menuShadow.BackgroundTransparency = 1
+menuShadow.Image = "rbxassetid://1316045257"
+menuShadow.ImageColor3 = Color3.new(0, 0, 0)
+menuShadow.ImageTransparency = 0.4
+menuShadow.ZIndex = 99
+menuShadow.Parent = menuPanel
+
+-- Заголовок (изменён)
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 32)
+header.Position = UDim2.new(0, 0, 0, 0)
+header.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+header.BackgroundTransparency = 0.4
+header.BorderSizePixel = 0
+header.ZIndex = 101
+header.Parent = menuPanel
+
+local headerTitle = Instance.new("TextLabel")
+headerTitle.Size = UDim2.new(1, -60, 1, 0)
+headerTitle.Position = UDim2.new(0, 20, 0, 0)
+headerTitle.BackgroundTransparency = 1
+headerTitle.Text = "Lemon Girls Hub 1.0"
+headerTitle.TextColor3 = Color3.fromRGB(255, 200, 50)
+headerTitle.TextSize = 16
+headerTitle.TextXAlignment = Enum.TextXAlignment.Left
+headerTitle.Font = Enum.Font.GothamBold
+headerTitle.ZIndex = 102
+headerTitle.Parent = header
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -35, 0, 1)
+closeBtn.BackgroundTransparency = 1
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+closeBtn.TextSize = 18
+closeBtn.ZIndex = 102
+closeBtn.Parent = header
+closeBtn.MouseButton1Click:Connect(function()
+    menuOpen = false
+    menuPanel.Visible = false
+    toggleBtn.Image = "rbxassetid://6023426929"
+end)
+
+-- ============================================================
+-- ЛЕВАЯ ПАНЕЛЬ С ВКЛАДКАМИ
+-- ============================================================
+local tabPanel = Instance.new("Frame")
+tabPanel.Size = UDim2.new(0, 80, 1, -32)
+tabPanel.Position = UDim2.new(0, 0, 0, 32)
+tabPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+tabPanel.BackgroundTransparency = 0.4
+tabPanel.BorderSizePixel = 0
+tabPanel.ZIndex = 101
+tabPanel.Parent = menuPanel
+
+local divider = Instance.new("Frame")
+divider.Size = UDim2.new(0, 2, 1, -32)
+divider.Position = UDim2.new(0, 80, 0, 32)
+divider.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+divider.BackgroundTransparency = 0.6
+divider.BorderSizePixel = 0
+divider.ZIndex = 101
+divider.Parent = menuPanel
+
+local contentPanel = Instance.new("Frame")
+contentPanel.Size = UDim2.new(1, -82, 1, -32)
+contentPanel.Position = UDim2.new(0, 82, 0, 32)
+contentPanel.BackgroundTransparency = 0.5
+contentPanel.ZIndex = 100
+contentPanel.Parent = menuPanel
+
+local tabList = Instance.new("ScrollingFrame")
+tabList.Size = UDim2.new(1, 0, 1, 0)
+tabList.BackgroundTransparency = 1
+tabList.BorderSizePixel = 0
+tabList.ZIndex = 102
+tabList.CanvasSize = UDim2.new(0, 0, 0, 0)
+tabList.ScrollBarThickness = 2
+tabList.Parent = tabPanel
+
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.Padding = UDim.new(0, 2)
+tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+tabLayout.Parent = tabList
+
+local function updateTabCanvas()
+    tabList.CanvasSize = UDim2.new(0, 0, 0, tabLayout.AbsoluteContentSize.Y + 5)
+end
+tabLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateTabCanvas)
+
+local tabNames = {"Main", "Разное", "ЭСП", "Animation", "Setting"}
+local tabButtons = {}
+local tabContents = {}
+
+local function createTabContent(parent)
+    local panel = Instance.new("ScrollingFrame")
+    panel.Size = UDim2.new(1, 0, 1, 0)
+    panel.BackgroundTransparency = 0.3
+    panel.BorderSizePixel = 0
+    panel.ZIndex = 100
+    panel.CanvasSize = UDim2.new(0, 0, 0, 0)
+    panel.ScrollBarThickness = 4
+    panel.ScrollBarImageColor3 = Color3.fromRGB(60, 60, 80)
+    panel.Visible = false
+    panel.Parent = parent
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 2)
+    layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = panel
+
+    local function updateCanvas()
+        panel.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
+    end
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateCanvas)
+
+    return panel, layout, updateCanvas
+end
+
+local function createToggle(parent, text, default)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0.92, 0, 0, 26)
+    frame.BackgroundTransparency = 0.3
+    frame.Parent = parent
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.6, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.TextSize = 13
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Font = Enum.Font.Gotham
+    label.Parent = frame
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 42, 0, 20)
+    btn.Position = UDim2.new(0.7, 10, 0.5, -10)
+    btn.BackgroundColor3 = default and Color3.fromRGB(60, 200, 60) or Color3.fromRGB(100, 100, 120)
+    btn.BorderSizePixel = 0
+    btn.Text = default and "ON" or "OFF"
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamBold
+    btn.ZIndex = 102
+    btn.Parent = frame
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0.4, 0)
+    corner.Parent = btn
+
+    local state = default
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.BackgroundColor3 = state and Color3.fromRGB(60, 200, 60) or Color3.fromRGB(100, 100, 120)
+        btn.Text = state and "ON" or "OFF"
+    end)
+end
+
+local function createSlider(parent, text, min, max, default)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0.92, 0, 0, 34)
+    frame.BackgroundTransparency = 0.3
+    frame.Parent = parent
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.6, 0, 0, 16)
+    label.Position = UDim2.new(0, 0, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.TextSize = 12
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Font = Enum.Font.Gotham
+    label.Parent = frame
+
+    local valueLabel = Instance.new("TextLabel")
+    valueLabel.Size = UDim2.new(0.3, 0, 0, 16)
+    valueLabel.Position = UDim2.new(0.7, 0, 0, 0)
+    valueLabel.BackgroundTransparency = 1
+    valueLabel.Text = tostring(default)
+    valueLabel.TextColor3 = Color3.fromRGB(255, 200, 50)
+    valueLabel.TextSize = 12
+    valueLabel.TextXAlignment = Enum.TextXAlignment.Right
+    valueLabel.Font = Enum.Font.GothamBold
+    valueLabel.Parent = frame
+
+    local slider = Instance.new("Frame")
+    slider.Size = UDim2.new(1, 0, 0, 4)
+    slider.Position = UDim2.new(0, 0, 0, 22)
+    slider.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+    slider.BorderSizePixel = 0
+    slider.Parent = frame
+    local sliderCorner = Instance.new("UICorner")
+    sliderCorner.CornerRadius = UDim.new(0.5, 0)
+    sliderCorner.Parent = slider
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+    fill.BorderSizePixel = 0
+    fill.Parent = slider
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(0.5, 0)
+    fillCorner.Parent = fill
+
+    local drag = Instance.new("TextButton")
+    drag.Size = UDim2.new(0, 12, 0, 12)
+    drag.Position = UDim2.new((default - min) / (max - min), -6, 0.5, -6)
+    drag.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+    drag.BorderSizePixel = 0
+    drag.Text = ""
+    drag.ZIndex = 103
+    drag.Parent = slider
+    local dragCorner = Instance.new("UICorner")
+    dragCorner.CornerRadius = UDim.new(0.5, 0)
+    dragCorner.Parent = drag
+
+    local value = default
+    local dragging = false
+    drag.MouseButton1Down:Connect(function() dragging = true end)
+    drag.MouseButton1Up:Connect(function() dragging = false end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local pos = input.Position.X - slider.AbsolutePosition.X
+            local w = slider.AbsoluteSize.X
+            local newVal = math.clamp(pos / w, 0, 1)
+            value = math.floor(min + newVal * (max - min) + 0.5)
+            value = math.clamp(value, min, max)
+            fill.Size = UDim2.new(newVal, 0, 1, 0)
+            drag.Position = UDim2.new(newVal, -6, 0.5, -6)
+            valueLabel.Text = tostring(value)
+        end
+    end)
+end
+
+for i, name in ipairs(tabNames) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.9, 0, 0, 30)
+    btn.Position = UDim2.new(0.05, 0, 0, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+    btn.BackgroundTransparency = 0.4
+    btn.BorderSizePixel = 0
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.TextSize = 12
+    btn.Font = Enum.Font.GothamMedium
+    btn.ZIndex = 102
+    btn.Parent = tabList
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0.3, 0)
+    corner.Parent = btn
+
+    local panel, layout, updateCanvas = createTabContent(contentPanel)
+
+    if name == "Main" then
+        createToggle(panel, "Без клипа", false)
+        createToggle(panel, "Teleport", false)
+        createToggle(panel, "Infinite Stamina", true)
+    elseif name == "Разное" then
+        createToggle(panel, "ESP", true)
+        createToggle(panel, "Aimbot", false)
+        createToggle(panel, "Fly", false)
+    elseif name == "ЭСП" then
+        createToggle(panel, "ESP Players", true)
+        createToggle(panel, "ESP Chests", false)
+        createToggle(panel, "ESP Fruits", true)
+        createSlider(panel, "ESP Range", 50, 500, 200)
+    elseif name == "Animation" then
+        createToggle(panel, "Animations", true)
+        createToggle(panel, "Walk Style", false)
+        createSlider(panel, "Animation Speed", 0.5, 3, 1)
+    elseif name == "Setting" then
+        createToggle(panel, "Save Settings", false)
+        createToggle(panel, "Auto Update", true)
+        createSlider(panel, "UI Scale", 80, 120, 100)
+    end
+
+    tabButtons[name] = btn
+    tabContents[name] = panel
+
+    btn.MouseButton1Click:Connect(function()
+        for _, v in pairs(tabContents) do v.Visible = false end
+        panel.Visible = true
+        for _, b in pairs(tabButtons) do
+            b.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+            b.BackgroundTransparency = 0.4
+            b.TextColor3 = Color3.fromRGB(200, 200, 200)
+        end
+        btn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+        btn.BackgroundTransparency = 0
+        btn.TextColor3 = Color3.fromRGB(255, 200, 50)
+        updateCanvas()
+    end)
+
+    task.wait(0.05)
+    updateCanvas()
+end
+
+tabButtons["Main"].BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+tabButtons["Main"].BackgroundTransparency = 0
+tabButtons["Main"].TextColor3 = Color3.fromRGB(255, 200, 50)
+tabContents["Main"].Visible = true
+
+task.wait(0.1)
+updateTabCanvas()
+
+-- ============================================================
+-- ПЕРЕТАСКИВАНИЕ МЕНЮ
+-- ============================================================
+local draggingMenu = false
+local dragMenuStart = Vector2.new()
+local menuStartPos = UDim2.new()
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        draggingMenu = true
+        dragMenuStart = input.Position
+        menuStartPos = menuPanel.Position
+    end
+end)
+
+header.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        draggingMenu = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if draggingMenu and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragMenuStart
+        local scaleX = menuPanel.Parent.AbsoluteSize.X
+        local scaleY = menuPanel.Parent.AbsoluteSize.Y
+        local newX = menuStartPos.X.Scale + delta.X / scaleX
+        local newY = menuStartPos.Y.Scale + delta.Y / scaleY
+        local maxX = 1 - menuPanel.Size.X.Scale - 0.02
+        local maxY = 1 - menuPanel.Size.Y.Scale - 0.02
+        menuPanel.Position = UDim2.new(
+            math.clamp(newX, 0.02, maxX),
+            0,
+            math.clamp(newY, 0.02, maxY),
+            0
+        )
+    end
+end)
+
+-- ============================================================
+-- КНОПКА ОТКРЫТИЯ/ЗАКРЫТИЯ
+-- ============================================================
+local toggleBtn = Instance.new("ImageButton")
+toggleBtn.Size = UDim2.new(0, 55, 0, 55)
+toggleBtn.Position = UDim2.new(0.85, -27, 0.85, -27)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Image = "rbxassetid://6023426929"
+toggleBtn.ImageColor3 = Color3.fromRGB(255, 200, 50)
+toggleBtn.ZIndex = 200
+toggleBtn.Visible = false
+toggleBtn.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0.2, 0)
+corner.Parent = toggleBtn
+
+local draggingBtn = false
+local dragStartPos = Vector2.new()
+local btnStartPos = UDim2.new()
+
+toggleBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        draggingBtn = true
+        dragStartPos = input.Position
+        btnStartPos = toggleBtn.Position
+    end
+end)
+
+toggleBtn.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        draggingBtn = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if draggingBtn and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStartPos
+        local scaleX = toggleBtn.Parent.AbsoluteSize.X
+        local scaleY = toggleBtn.Parent.AbsoluteSize.Y
+        local newX = btnStartPos.X.Scale + delta.X / scaleX
+        local newY = btnStartPos.Y.Scale + delta.Y / scaleY
+        toggleBtn.Position = UDim2.new(
+            math.clamp(newX, 0, 1 - toggleBtn.Size.X.Scale),
+            0,
+            math.clamp(newY, 0, 1 - toggleBtn.Size.Y.Scale),
+            0
+        )
+    end
+end)
+
+toggleBtn.MouseButton1Click:Connect(function()
+    if not verified then return end
+    menuOpen = not menuOpen
+    menuPanel.Visible = menuOpen
+    if menuOpen then
+        toggleBtn.Image = "rbxassetid://6031094666"
+    else
+        toggleBtn.Image = "rbxassetid://6023426929"
+    end
+end)
+
+-- ============================================================
+-- ОБРАБОТЧИК КАПЧИ
+-- ============================================================
+verifyBtn.MouseButton1Click:Connect(function()
+    if input.Text:lower() == "я гей" then
+        verified = true
+        capchaFrame.Visible = false
+        toggleBtn.Visible = true
+        menuOpen = true
+        menuPanel.Visible = true
+        toggleBtn.Image = "rbxassetid://6031094666"
+        print("[Система] Верификация пройдена. Меню открыто.")
+    else
+        input.Text = ""
+        input.PlaceholderText = "неверно, попробуйте снова"
+    end
+end)
+
+print("[Система] Ожидание верификации. Введите 'я гей' для продолжения.")
